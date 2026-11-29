@@ -25,6 +25,8 @@
 
 ---
 
+> 🔴 **من 29-11-2026 الريبو ده Worker وبس (قرار أحمد)** — `index.html` والاختبارات/الفحوصات الخاصة بيه اتشالوا بلا تحويل (الرابط القديم `https://ecommoda-dev.github.io/Products-Cost-Check/` بقى 404). **الواجهة النسخة الوحيدة منها في `Products-Cost-Check.html` جوّه ريبو `Management-Center`** (مركز الإدارة) — أي تعديل على واجهة الأداة بيتعمل هناك، ومفيش Promote للـ Worker من هناك. فحص الواجهة بـ Workers وهمية في `Management-Center/docs/hub-check.mjs`. السر: `WORKER_SECRET` لقيمة مجموعة `management_ops`. أي جزء تحت بيوصف `index.html` بقى **تاريخي**.
+
 ## إيه الأداة دي
 
 أداة للموظفين بتفحص **كل الـ variants اللي عندها مخزون > 0** في الفرع المحدّد،
@@ -47,7 +49,7 @@
 
 | القطعة | فين | الرابط |
 |---|---|---|
-| الواجهة (HTML) | GitHub Pages · `main` / root | `https://ecommoda-dev.github.io/Products-Cost-Check/index.html` |
+| الواجهة (HTML) | **اتنقلت** لريبو `Management-Center` (`Products-Cost-Check.html`) | `https://ecommoda-dev.github.io/Management-Center/Products-Cost-Check.html` |
 | المنطق (Worker) | Cloudflare | `https://products-cost-check-worker.ecommoda-dev.workers.dev` |
 
 **كل تعديل بينشر عن طريق `git push` على `main`.** مفيش لصق في الداشبورد.
@@ -60,8 +62,7 @@
 index.js        منطق الـ Worker (v2.6.0)
 check-log-values.mjs   فحص قيم اللوج (`CHECK_VERSION = 'v3.2'`) — `node check-log-values.mjs` لازم يعدّي قبل أي تسليم
 log-values.json        سجل قيم `type` للأداة — بيتحدّث في نفس الـ commit اللي بيضيف أي `writeLog`
-index.html      الواجهة — الملف الوحيد للأداة (صغيّرة — Pages حسّاس للحروف)
-(اتشالت Index.html — 23-09-2026، قرار أحمد. الرابط الوحيد: https://ecommoda-dev.github.io/Products-Cost-Check/)
+(اتشال index.html — 29-11-2026، قرار أحمد: الواجهة في Management-Center)
 wrangler.toml   الاسم + bindings + vars
 README.md       وصف مختصر للأداة
 ```
@@ -137,7 +138,7 @@ LOCATION_ID = "98849620290"               → gid://shopify/Location/${LOCATION_
 - ✅ الواجهة والـ API على دومينين مختلفين → **CORS إجباري**. الـ Worker لازم يرد على
   `OPTIONS` ويرجّع `Access-Control-Allow-Origin: https://ecommoda-dev.github.io`
   (بدون trailing slash). القائمة في `ALLOWED_ORIGINS` — أي origin جديد يتضاف هناك.
-- ✅ ملف واحد بس اسمه `index.html`. **الإصدارات = git tags، مش أسماء ملفات.**
+- ✅ **الإصدارات = git tags، مش أسماء ملفات** (والواجهة في `Management-Center`).
   أي `2.1.0.html` في الريبو = صفحة مفتوحة للعالم.
 - ✅ بعد إضافة أو تعديل أي سر من الداشبورد: **Promote version** —
   وإلا كل النداءات هترجع `Unauthorized`.
