@@ -14,17 +14,15 @@
 
 | القطعة | فين | الرابط |
 |---|---|---|
-| الواجهة (HTML) | GitHub Pages · `main` / root | `https://ecommoda-dev.github.io/Products-Cost-Check/` |
+| الواجهة (HTML) | ريبو `Management-Center` (`Products-Cost-Check.html`) | `https://ecommoda-dev.github.io/Management-Center/Products-Cost-Check.html` |
 | المنطق (Worker) | Cloudflare Workers | `https://products-cost-check-worker.ecommoda-dev.workers.dev` |
 
-**كل تعديل بينشر عن طريق `git push` على `main`** — Workers Builds بينشر الـ Worker،
-و GitHub Pages بتنشر الواجهة. مفيش لصق في الداشبورد.
+**كل تعديل بينشر عن طريق `git push` على `main`** — Workers Builds بينشر الـ Worker. مفيش لصق في الداشبورد. (الريبو ده Worker وبس من 29-11-2026.)
 
 ## الملفات
 
 ```
 index.js        منطق الـ Worker (v2.6.0)
-index.html      الواجهة
 wrangler.toml   الاسم + bindings + vars
 CLAUDE.md       قواعد الأداة الكاملة — اقراه قبل أي تعديل
 ```
