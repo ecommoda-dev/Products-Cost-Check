@@ -2,10 +2,10 @@
 
 # Products Cost Check
 
-![version](https://img.shields.io/badge/version-v1.1.1-blue)
+![version](https://img.shields.io/badge/version-v1.1.2-blue)
 
 > أداة داخلية لـ EcomModa — مراجعة وتصحيح تكلفة المنتجات على شوبيفاي.
-> **Worker v2.6.1 · Frontend v2.6.0** (الواجهة في `Management-Center`)
+> **Worker v2.6.2 · Frontend v2.6.0** (الواجهة في `Management-Center`)
 
 ---
 
@@ -17,9 +17,12 @@
 | ecommoda-html-builder | v9.1.1 |
 | ecommoda-constants | v6.4.0 |
 
-آخر مطابقة: 26-12-2026 · `index.js` v2.6.1 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
+آخر مطابقة: 26-12-2026 · `index.js` v2.6.2 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
 🔴 معلّقة: — لا شيء
-🟡 مؤجَّلة بقرار (مش كاسرة): ① فلاتر الجدول في رأس العمود (Standards #47 · وصفة `S47`) ② سحب عرض الأعمدة (#51) ③ قفل الهيدر عند السكرول (#33) — كلها إعادة تصميم لجدول الأداة وجدول السجل (فلاتر بقت في قسم فوق الجدول بمعيار قديم) ومخاطرتها أعلى من فايدتها في تسليم واحد؛ تتعمل في جلسة مخصّصة بعد تجربة الإصدار ده (في `Management-Center`، على محرّك `EcoTable`) ④ سطور المعلومة في `diag` (`read_all_orders` · `throttleStatus` · `actualQueryCost`) لسه بتتبعت `ok: true` — تتحوّل بعد ما `shared/core.js` في الهب يعرض سطر من غير `ok` كـ ℹ️.
+🟡 مؤجَّلة بقرار (مش كاسرة): — لا شيء
+
+✅ اتنفّذ في `Management-Center` v1.1.3 على محرّك `EcoTable` في جدول الأداة وجدول السجل: ① فلاتر رأس العمود (#47 · `S47`، فلتر تكلفة السجل نطاق بس) ② سحب عرض الأعمدة (#51) ③ قفل الهيدر عند السكرول (#33).
+✅ ④ F04 في Worker v2.6.2 — `diag` بيبعت `read_all_orders` و`throttleStatus` و`actualQueryCost` من غير `ok`، والواجهة بتعرضهم ℹ️.
 
 > `v1.0.0` = **قبل النظام**، مش شهادة مطابقة. → `ecommoda-skill-versioning`
 
@@ -59,7 +62,7 @@
 ## الملفات
 
 ```
-index.js        منطق الـ Worker (v2.6.1)
+index.js        منطق الـ Worker (v2.6.2)
 check-log-values.mjs   فحص قيم اللوج (`CHECK_VERSION = 'v3.2'`) — `node check-log-values.mjs` لازم يعدّي قبل أي تسليم
 log-values.json        سجل قيم `type` للأداة — بيتحدّث في نفس الـ commit اللي بيضيف أي `writeLog`
 (اتشال index.html — 29-11-2026، قرار أحمد: الواجهة في Management-Center)
@@ -186,6 +189,6 @@ LOCATION_ID = "98849620290"               → gid://shopify/Location/${LOCATION_
 | نداء Shopify | `shopify-graphql-helper` |
 | أي عطل | `ecommoda-debugger` |
 
-آخر تحديث: 26-12-2026 — 14:31
+آخر تحديث: 26-12-2026 — 17:08
 
 </div>
