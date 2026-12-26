@@ -2,10 +2,10 @@
 
 # Products Cost Check
 
-![version](https://img.shields.io/badge/version-v1.1.0-blue)
+![version](https://img.shields.io/badge/version-v1.1.1-blue)
 
 > أداة داخلية لـ EcomModa — مراجعة وتصحيح تكلفة المنتجات على شوبيفاي.
-> **Worker v2.6.0 · Frontend v2.6.0**
+> **Worker v2.6.1 · Frontend v2.6.0** (الواجهة في `Management-Center`)
 
 ---
 
@@ -13,13 +13,13 @@
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v4.2.0 |
+| ecommoda-worker-builder | v4.5.0 |
 | ecommoda-html-builder | v9.1.1 |
-| ecommoda-constants | v6.0.1 |
+| ecommoda-constants | v6.4.0 |
 
-آخر مطابقة: 20-11-2026 · `index.js` v2.6.0 · `index.html` v2.6.0
+آخر مطابقة: 26-12-2026 · `index.js` v2.6.1 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
 🔴 معلّقة: — لا شيء
-🟡 مؤجَّلة بقرار (مش كاسرة): ① فلاتر الجدول في رأس العمود (Standards #47 · وصفة `S47`) ② سحب عرض الأعمدة (#51) ③ قفل الهيدر عند السكرول (#33) — كلها إعادة تصميم لجدول الأداة وجدول السجل (فلاتر بقت في قسم فوق الجدول بمعيار قديم) ومخاطرتها أعلى من فايدتها في تسليم واحد؛ تتعمل في جلسة مخصّصة بعد تجربة الإصدار ده.
+🟡 مؤجَّلة بقرار (مش كاسرة): ① فلاتر الجدول في رأس العمود (Standards #47 · وصفة `S47`) ② سحب عرض الأعمدة (#51) ③ قفل الهيدر عند السكرول (#33) — كلها إعادة تصميم لجدول الأداة وجدول السجل (فلاتر بقت في قسم فوق الجدول بمعيار قديم) ومخاطرتها أعلى من فايدتها في تسليم واحد؛ تتعمل في جلسة مخصّصة بعد تجربة الإصدار ده (في `Management-Center`، على محرّك `EcoTable`) ④ سطور المعلومة في `diag` (`read_all_orders` · `throttleStatus` · `actualQueryCost`) لسه بتتبعت `ok: true` — تتحوّل بعد ما `shared/core.js` في الهب يعرض سطر من غير `ok` كـ ℹ️.
 
 > `v1.0.0` = **قبل النظام**، مش شهادة مطابقة. → `ecommoda-skill-versioning`
 
@@ -59,7 +59,7 @@
 ## الملفات
 
 ```
-index.js        منطق الـ Worker (v2.6.0)
+index.js        منطق الـ Worker (v2.6.1)
 check-log-values.mjs   فحص قيم اللوج (`CHECK_VERSION = 'v3.2'`) — `node check-log-values.mjs` لازم يعدّي قبل أي تسليم
 log-values.json        سجل قيم `type` للأداة — بيتحدّث في نفس الـ commit اللي بيضيف أي `writeLog`
 (اتشال index.html — 29-11-2026، قرار أحمد: الواجهة في Management-Center)
@@ -161,7 +161,7 @@ LOCATION_ID = "98849620290"               → gid://shopify/Location/${LOCATION_
   والمنتج كان بيختفي من فلتر "تكلفة فاضية" تمامًا. (v2.1.1 — اتأكد بصريًا من شوبيفاي)
 - **سلسلة السقوف:** الواجهة `CHUNK = 20` (وقت) ← الـ Worker `MAX_BULK_UPDATE = 100` (حارس لصق، أكتر منه `400`) ← صفحات شوبيفاي 250/صفحة (`MAX_VARIANT_PAGES = 400` = فشل صريح مش قايمة ناقصة). مصدر الحالة «مخزون > 0» **متراكم** مع الكتالوج.
 - **`bulk_update_cost` جزئي بطبعه.** بيرجع `200` مع `results[]` (بنفس ترتيب `updates` — الواجهة بتطابق بالفهرس)
-  + `updatedCount` + `failedCount` + `alreadyCount` + `loggedFailedCount`. `ok: true` معناها «الطلب اتعالج» —
+  + `updatedCount` + `failedCount` + `alreadyCount` + `loggedFailedCount` + `queryCost` (تكلفة كل استعلام). التكلفة بتتقبل رقم سليم بس (`12abc` = `rejected`، v2.6.1). `ok: true` معناها «الطلب اتعالج» —
   النتيجة الفعلية في `results[].status`: `success` (شوبيفاي رجّعت نفس التكلفة المطلوبة) · `error` (اتبعتت واترفضت) ·
   `rejected` (اتوقفت قبل أي نداء: بيانات ناقصة/قيمة غلط/تكرار في الدفعة) · `already` (التكلفة هي هي — مفيش حاجة كانت مطلوبة، **مش فشل**).
 - **لوج صف واحد لكل عنصر:** `cost_update` (`extra.result` = success/error، `stage: write`) أو `cost_update_rejected` (rejected/already، `stage: preflight`).
@@ -186,6 +186,6 @@ LOCATION_ID = "98849620290"               → gid://shopify/Location/${LOCATION_
 | نداء Shopify | `shopify-graphql-helper` |
 | أي عطل | `ecommoda-debugger` |
 
-آخر تحديث: 20-11-2026 — 13:33
+آخر تحديث: 26-12-2026 — 14:31
 
 </div>
