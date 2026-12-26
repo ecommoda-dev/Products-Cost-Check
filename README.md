@@ -2,7 +2,7 @@
 
 # Products Cost Check
 
-![version](https://img.shields.io/badge/version-v1.1.0-blue)
+![version](https://img.shields.io/badge/version-v1.1.1-blue)
 
 أداة داخلية لـ EcomModa لفحص وتصحيح **تكلفة المنتجات** على شوبيفاي.
 
@@ -22,7 +22,7 @@
 ## الملفات
 
 ```
-index.js        منطق الـ Worker (v2.6.0)
+index.js        منطق الـ Worker (v2.6.1)
 wrangler.toml   الاسم + bindings + vars
 CLAUDE.md       قواعد الأداة الكاملة — اقراه قبل أي تعديل
 ```

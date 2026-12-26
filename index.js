@@ -1,14 +1,14 @@
 // ══════════════════════════════════════════════════════════════
 // Products Cost Check — Worker
-// EcomModa — v2.6.0
-// skills: worker-builder v4.2.0 · constants v6.0.1 — 20-11-2026
+// EcomModa — v2.6.1
+// skills: worker-builder v4.5.0 · constants v6.4.0 — 26-12-2026
 // ══════════════════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════
 // §CONSTANTS
 // ══════════════════════════════════════════════════════
 const TOOL_NAME      = 'products_cost_check';   // tool value in D1 logs table (== log-values.json "tool")
-const WORKER_VERSION = '2.6.0';
+const WORKER_VERSION = '2.6.1';
 const API_VERSION    = '2026-10';              // ecommoda-constants §1 — القيمة الرسمية، ممنوع "latest"
 
 // ─── سلسلة السقوف التلاتة (Step 5A ⑪) — ولا رقم منهم يتقال لوحده ───
@@ -671,9 +671,15 @@ const COST_MUTATION = `
     }
   }`;
 
-async function updateOneCost(env, token, inventoryItemId, newCostNum) {
+function parseCost(value) {
+  if (typeof value === 'number') return value;
+  if (typeof value !== 'string' || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return NaN;
+  return Number(value);
+}
+
+async function updateOneCost(env, token, inventoryItemId, newCostNum, costLog) {
   const data   = await shopifyGQL(env, token, COST_MUTATION,
-    { id: inventoryItemId, input: { cost: newCostNum.toFixed(2) } }, 'inventoryItemUpdate');   // ① top-level
+    { id: inventoryItemId, input: { cost: newCostNum.toFixed(2) } }, 'inventoryItemUpdate', costLog);   // ① top-level
   const result = data.data?.inventoryItemUpdate;
   const errs   = result?.userErrors || [];
   if (errs.length) throw new Error('inventoryItemUpdate: ' + errs.map(e => e.message).join(' | '));   // ②
@@ -901,9 +907,11 @@ export default {
         const results = [];
         const seenItems = new Set();   // ⑫ حارس التكرار بالكيان (inventoryItemId) مش بالمدخل
 
-        for (const u of updates) {
+        const costLog = [];
+        for (const item of updates) {
+          const u = item ?? {};
           const base = { sku: u.sku || null, variantId: u.variantId || null, inventoryItemId: u.inventoryItemId || null };
-          const oldCostNum = (u.oldCost === null || u.oldCost === undefined || u.oldCost === '') ? null : parseFloat(u.oldCost);
+          const oldCostNum = (u.oldCost === null || u.oldCost === undefined || u.oldCost === '') ? null : parseCost(u.oldCost);
           let status = 'success', error = null, shopifyCost = null;
           let newCostNum = NaN;
 
@@ -911,8 +919,8 @@ export default {
           if (!u.inventoryItemId || u.newCost === undefined || u.newCost === null || u.newCost === '') {
             status = 'rejected'; error = 'بيانات ناقصة';
           } else {
-            newCostNum = parseFloat(u.newCost);
-            if (isNaN(newCostNum) || newCostNum < 0) { status = 'rejected'; error = 'قيمة التكلفة غير صحيحة'; }
+            newCostNum = parseCost(u.newCost);
+            if (!Number.isFinite(newCostNum) || newCostNum < 0) { status = 'rejected'; error = 'قيمة التكلفة غير صحيحة'; }
             else if (seenItems.has(u.inventoryItemId)) { status = 'rejected'; error = 'اتنفّذ فعلاً في نفس الدفعة'; }
             else if (oldCostNum !== null && Number.isFinite(oldCostNum) && Math.abs(oldCostNum - newCostNum) < 0.005) {
               status = 'already'; error = null;   // التكلفة الحالية هي المطلوبة — مفيش حاجة كانت مطلوبة
@@ -922,7 +930,7 @@ export default {
 
           // ── النداء ─────────────────────────────────────────────────
           if (status === 'success') {
-            try { shopifyCost = await updateOneCost(env, token, u.inventoryItemId, newCostNum); }
+            try { shopifyCost = await updateOneCost(env, token, u.inventoryItemId, newCostNum, costLog); }
             catch (e) { status = 'error'; error = e.message || 'فشل غير معروف'; }
           }
 
@@ -954,7 +962,7 @@ export default {
 
         const count = (s) => results.filter(r => r.status === s).length;
         return json({
-          ok: true, results,
+          ok: true, results, queryCost: costLog,
           updatedCount: count('success'),
           failedCount:  count('error') + count('rejected'),
           alreadyCount: count('already'),
