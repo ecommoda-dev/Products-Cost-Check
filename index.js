@@ -1,6 +1,6 @@
 // ══════════════════════════════════════════════════════════════
 // Products Cost Check — Worker
-// EcomModa — v2.6.1
+// EcomModa — v2.6.2
 // skills: worker-builder v4.5.0 · constants v6.4.0 — 26-12-2026
 // ══════════════════════════════════════════════════════════════
 
@@ -8,7 +8,7 @@
 // §CONSTANTS
 // ══════════════════════════════════════════════════════
 const TOOL_NAME      = 'products_cost_check';   // tool value in D1 logs table (== log-values.json "tool")
-const WORKER_VERSION = '2.6.1';
+const WORKER_VERSION = '2.6.2';
 const API_VERSION    = '2026-10';              // ecommoda-constants §1 — القيمة الرسمية، ممنوع "latest"
 
 // ─── سلسلة السقوف التلاتة (Step 5A ⑪) — ولا رقم منهم يتقال لوحده ───
@@ -795,6 +795,8 @@ export default {
 
       if (action === 'diag') {
         const checks = [];
+        const diagInfo = (label, detail) =>
+          ({ label, detail: Array.isArray(detail) ? detail.join(', ') : String(detail) });
         const add = (ok, label, detail) => checks.push({ ok: !!ok, label, detail: detail ?? '' });
 
         // الأسماء والأطوال — بيكشف المسافة المخفية في اسم المتغير
@@ -831,7 +833,7 @@ export default {
             const lacks  = need.filter(s => !scopes.includes(s));
             // read_all_orders: معلومة بس — الأداة دي مابتقراش أوردرات، لكن غيابها بيخلّي أي أداة تانية بتقرا أوردر أقدم من ٦٠ يوم
             // تشوف «غير موجود» بدل خطأ صلاحية (shopify-graphql-helper §3.2) — فبتظهر هنا للتشخيص.
-            add(true, 'read_all_orders (معلومة — مش مطلوبة للأداة دي)', scopes.includes('read_all_orders') ? 'موجودة' : 'غير موجودة');
+            checks.push(diagInfo('read_all_orders (معلومة — مش مطلوبة للأداة دي)', scopes.includes('read_all_orders') ? 'موجودة' : 'غير موجودة'));
             add(!lacks.length, 'صلاحيات التطبيق', lacks.length ? `ناقص: ${lacks.join('، ')}` : `${scopes.length} صلاحية (المطلوبة موجودة)`);
             const loc = q.data?.location;
             add(!!loc, 'LOCATION_ID', loc ? `${loc.name}${loc.isActive ? '' : ' — ⚠️ الموقع غير نشط'}` : 'LOCATION_ID مش بيتحل لموقع حقيقي');
@@ -839,12 +841,12 @@ export default {
 
           // البندين منفصلين (⑮): الرصيد المتبقي ≠ تكلفة آخر نداء
           if (_lastThrottle) {
-            add(true, 'throttleStatus (الرصيد المتبقي)',
-              `${_lastThrottle.currentlyAvailable} من ${_lastThrottle.maximumAvailable} · استرجاع ${_lastThrottle.restoreRate}/ث`);
+            checks.push(diagInfo('throttleStatus (الرصيد المتبقي)',
+              `${_lastThrottle.currentlyAvailable} من ${_lastThrottle.maximumAvailable} · استرجاع ${_lastThrottle.restoreRate}/ث`));
           }
           if (_lastQueryCost) {
-            add(true, 'actualQueryCost (تكلفة آخر نداء)',
-              `${_lastQueryCost.op}: ${_lastQueryCost.actual ?? '—'} (المطلوب ${_lastQueryCost.requested ?? '—'})`);
+            checks.push(diagInfo('actualQueryCost (تكلفة آخر نداء)',
+              `${_lastQueryCost.op}: ${_lastQueryCost.actual ?? '—'} (المطلوب ${_lastQueryCost.requested ?? '—'})`));
           }
         }
         return json({ ok: true, version: WORKER_VERSION, apiVersion: API_VERSION, checks }, 200, request);
