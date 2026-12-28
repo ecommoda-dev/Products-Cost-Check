@@ -5,7 +5,7 @@
 ![version](https://img.shields.io/badge/version-v1.1.2-blue)
 
 > أداة داخلية لـ EcomModa — مراجعة وتصحيح تكلفة المنتجات على شوبيفاي.
-> **Worker v2.6.2 · Frontend v2.6.0** (الواجهة في `Management-Center`)
+> **Worker v2.7.0 · Frontend v2.6.0** (الواجهة في `Management-Center`)
 
 ---
 
@@ -13,11 +13,11 @@
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v4.5.0 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-html-builder | v9.1.1 |
 | ecommoda-constants | v6.4.0 |
 
-آخر مطابقة: 26-12-2026 · `index.js` v2.6.2 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
+آخر مطابقة: 28-12-2026 · `index.js` v2.7.0 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
 🔴 معلّقة: — لا شيء
 🟡 مؤجَّلة بقرار (مش كاسرة): — لا شيء
 
@@ -62,7 +62,7 @@
 ## الملفات
 
 ```
-index.js        منطق الـ Worker (v2.6.2)
+index.js        منطق الـ Worker (v2.7.0)
 check-log-values.mjs   فحص قيم اللوج (`CHECK_VERSION = 'v3.2'`) — `node check-log-values.mjs` لازم يعدّي قبل أي تسليم
 log-values.json        سجل قيم `type` للأداة — بيتحدّث في نفس الـ commit اللي بيضيف أي `writeLog`
 (اتشال index.html — 29-11-2026، قرار أحمد: الواجهة في Management-Center)
@@ -100,7 +100,7 @@ git show 82707a7:<اسم الملف>        # مثال: git show 82707a7:2.1.2.h
 | `get_logs_export` | GET | تصدير — سقف `LOG_EXPORT_MAX = 2000` + `{ cap, total, truncated }` |
 | `get_log_values` | GET | قيم التكلفة قبل/بعد المميّزة (قوائم الفلتر) |
 | `get_config` | GET | `{ version }` — حارس نسخة الواجهة |
-| `diag` | GET | فحص ذاتي بدون كتابة: المتغيرات · D1 · OAuth · الصلاحيات · الموقع · `throttleStatus` و`actualQueryCost` (أسماء وأطوال بس، ولا سر) |
+| `diag` | GET | فحص ذاتي بدون كتابة: المتغيرات · D1 · OAuth · الصلاحيات · الموقع · تطبيق شوبيفاي (Custom App) · شوبيفاي API version (المطلوب · الفعلي من هيدر `X-Shopify-API-Version`) · `throttleStatus` و`actualQueryCost` (أسماء وأطوال بس، ولا سر) |
 
 ---
 
@@ -189,6 +189,6 @@ LOCATION_ID = "98849620290"               → gid://shopify/Location/${LOCATION_
 | نداء Shopify | `shopify-graphql-helper` |
 | أي عطل | `ecommoda-debugger` |
 
-آخر تحديث: 26-12-2026 — 17:08
+آخر تحديث: 28-12-2026 — Worker v2.7.0 · `diag` فيه سطرين جداد: اسم الـ Custom App والـ API version المطلوب مقابل الفعلي (worker-builder v4.6.1)
 
 </div>

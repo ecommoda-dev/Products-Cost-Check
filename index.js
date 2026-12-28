@@ -1,15 +1,15 @@
 // ══════════════════════════════════════════════════════════════
 // Products Cost Check — Worker
-// EcomModa — v2.6.2
-// skills: worker-builder v4.5.0 · constants v6.4.0 — 26-12-2026
+// EcomModa — v2.7.0
+// skills: worker-builder v4.6.1 · constants v6.4.0 — 28-12-2026
 // ══════════════════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════
 // §CONSTANTS
 // ══════════════════════════════════════════════════════
 const TOOL_NAME      = 'products_cost_check';   // tool value in D1 logs table (== log-values.json "tool")
-const WORKER_VERSION = '2.6.2';
-const API_VERSION    = '2026-10';              // ecommoda-constants §1 — القيمة الرسمية، ممنوع "latest"
+const WORKER_VERSION = '2.7.0';
+const API_VERSION    = '2026-10';              // ecommoda-constants §1 — القيمة الرسمية، ممنوع "latest" · مصدر واحد لـ shopifyGQL ولـ diag
 
 // ─── سلسلة السقوف التلاتة (Step 5A ⑪) — ولا رقم منهم يتقال لوحده ───
 // ① الواجهة    CHUNK = 20       ← وقت: ~0.5 ث/عنصر (ميوتيشن شوبيفاي + كتابة D1) × 20 ≈ 10 ث للنداء
@@ -552,6 +552,36 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
   throw lastErr || new Error(`${opName}: فشل غير معروف`);
 }
 
+// ─── §DIAG::shopifyApp — سطرين إلزاميين في `?action=diag` (Step 5A ⑨) ───
+// ① أنهي Custom App الـ Worker واخد منه صلاحياته ② الإصدار المطلوب ↔ اللي شوبيفاي نفّذت بيه فعلًا.
+// مستقلة بنداءها: مابتحتاجش تعديل في `shopifyGQL`، ومابترميش — الفشل سطر أحمر لوحده.
+async function diagShopifyApp(env, token, apiVersion) {
+  const A = 'تطبيق شوبيفاي (Custom App)', V = 'شوبيفاي API version';
+  try {
+    const resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/${apiVersion}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
+      body: JSON.stringify({ query: '{ currentAppInstallation { app { title apiKey } } }' }),
+    });
+    const served = resp.headers.get('X-Shopify-API-Version');
+    const version = {
+      ok: served === apiVersion, label: V,
+      detail: served
+        ? `المطلوب ${apiVersion} · الفعلي ${served}` + (served === apiVersion ? '' : ' — الأداة شغّالة على إصدار غير المكتوب في الكود')
+        : `المطلوب ${apiVersion} · شوبيفاي ما رجّعتش الهيدر X-Shopify-API-Version`,
+    };
+    const data = await resp.json().catch(() => null);
+    const app = data?.data?.currentAppInstallation?.app;
+    const why = data?.errors?.map?.(e => e.message).join(' | ') || `HTTP ${resp.status}`;
+    return [
+      { ok: !!app?.title, label: A, detail: app?.title ? `${app.title} · Client ID ${app.apiKey}` : `تعذّر — ${why}` },
+      version,
+    ];
+  } catch (e) {
+    return [{ ok: false, label: A, detail: e.message }, { ok: false, label: V, detail: `المطلوب ${apiVersion} · ${e.message}` }];
+  }
+}
+
 // ─── §SHOPIFY::fetchAndClassifyVariants ───
 // Server-side filtered scan: only variants with inventory_quantity:>0 are pulled.
 // بيرجّع كل الـ variants اللي مخزونها > 0 في array واحد، وكل صف بياخد `costType`:
@@ -838,6 +868,9 @@ export default {
             const loc = q.data?.location;
             add(!!loc, 'LOCATION_ID', loc ? `${loc.name}${loc.isActive ? '' : ' — ⚠️ الموقع غير نشط'}` : 'LOCATION_ID مش بيتحل لموقع حقيقي');
           } catch (e) { add(false, 'صلاحيات التطبيق / الموقع', e.message); }
+
+          // التطبيق والإصدار (Step 5A ⑨) — نفس ثابت API_VERSION اللي shopifyGQL بيستخدمه
+          checks.push(...await diagShopifyApp(env, token, API_VERSION));
 
           // البندين منفصلين (⑮): الرصيد المتبقي ≠ تكلفة آخر نداء
           if (_lastThrottle) {
