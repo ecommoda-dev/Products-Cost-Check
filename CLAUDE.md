@@ -14,10 +14,10 @@
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | v4.6.1 |
-| ecommoda-html-builder | v9.1.1 |
+| ecommoda-html-builder | v10.7.0 |
 | ecommoda-constants | v6.4.0 |
 
-آخر مطابقة: 28-12-2026 · `index.js` v2.7.0 (الـ Worker بس — صف `ecommoda-html-builder` من آخر مطابقة للواجهة)
+آخر مطابقة: 28-12-2026 · `index.js` v2.7.0 (worker-builder) · الواجهة `Management-Center/Products-Cost-Check.html` في الهب v1.2.0 (html-builder v10.7.0 — لينك المقاس `?variantId=` #20 · صفر تغيير في اللي بيتبعت للـ Worker)
 🔴 معلّقة: — لا شيء
 🟡 مؤجَّلة بقرار (مش كاسرة): — لا شيء
 
