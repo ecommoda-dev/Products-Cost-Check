@@ -22,7 +22,7 @@
 ## الملفات
 
 ```
-index.js        منطق الـ Worker (v2.6.2)
+index.js        منطق الـ Worker (v2.7.0)
 wrangler.toml   الاسم + bindings + vars
 CLAUDE.md       قواعد الأداة الكاملة — اقراه قبل أي تعديل
 ```
